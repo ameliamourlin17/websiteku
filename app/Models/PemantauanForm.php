@@ -35,6 +35,7 @@ class PemantauanForm extends Model
         9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
     ];
 
+    // Header dokumen: nilai tetap, tampil sebagai teks (tidak bisa diubah di formulir)
     public const DOKUMEN = [
         'perusahaan' => 'PT. KERETA API INDONESIA (PERSERO)',
         'divisi'     => 'TEKNOLOGI INFORMASI',

@@ -11,6 +11,7 @@
         <div class="toolbar no-print">
             <span>Isi langsung pada kolom formulir, lalu klik Simpan.</span>
             <div class="act">
+
                 <a href="{{ route('pemantauan.index') }}" class="btn gray">Daftar Formulir</a>
                 <button type="submit" class="btn green">Simpan &amp; Lihat PDF</button>
             </div>

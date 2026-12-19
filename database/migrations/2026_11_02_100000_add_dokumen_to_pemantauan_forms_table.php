@@ -9,17 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pemantauan_forms', function (Blueprint $table) {
-            $table->string('doc_nomor')->nullable();
-            $table->string('doc_tanggal')->nullable();   // tanggal terbit (teks bebas)
-            $table->string('doc_revisi')->nullable();
-            $table->string('doc_halaman')->nullable();
+            $table->json('subjects')->nullable();   // daftar subject yang bisa diedit per formulir
         });
     }
 
     public function down(): void
     {
         Schema::table('pemantauan_forms', function (Blueprint $table) {
-            $table->dropColumn(['doc_nomor', 'doc_tanggal', 'doc_revisi', 'doc_halaman']);
+            $table->dropColumn('subjects');
         });
     }
 };

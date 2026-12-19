@@ -2,6 +2,7 @@
 @php
     $edit = $edit ?? false;
     $dok = F::DOKUMEN;
+    $daftarPetugas = $daftarPetugas ?? collect();
 
     // nilai: old() -> data tersimpan
     $val = fn(string $name, $default) => old(str_replace(['[', ']'], ['.', ''], $name), $default);
@@ -50,13 +51,57 @@
             '>X</option></select>';
     };
 
-    $tglDefault = $form->tanggal ?: ($edit && !$form->exists ? now() : null);
+    // dropdown nama pegawai (Mengetahui & Petugas): pilih nama -> NIPP & jabatan terisi otomatis
+    $pilihPegawai = function (string $name, $terpilih) use ($edit, $daftarPetugas) {
+        if (!$edit) {
+            return e($terpilih);
+        }
+        $html =
+            '<select class="in" name="' .
+            e($name) .
+            '" data-pilih-pegawai>' .
+            '<option value="">— Pilih pegawai —</option>';
+        foreach ($daftarPetugas as $p) {
+            $html .=
+                '<option value="' .
+                e($p->nama) .
+                '" data-nipp="' .
+                e($p->nipp) .
+                '" data-jabatan="' .
+                e($p->jabatan) .
+                '"' .
+                ($terpilih === $p->nama ? ' selected' : '') .
+                '>' .
+                e($p->nama) .
+                '</option>';
+        }
+        // nama lama yang sudah tidak ada di Data Pegawai tetap tampil agar tidak hilang saat edit
+        if ($terpilih && !$daftarPetugas->contains('nama', $terpilih)) {
+            $html .= '<option value="' . e($terpilih) . '" selected>' . e($terpilih) . '</option>';
+        }
+        return $html . '</select>';
+    };
+
     $bulanVal = old('bulan', $form->bulan ?? ($edit && !$form->exists ? now()->month : null));
+
+    // Nama terpilih (dropdown)
+    $mengetahuiNama = old('mengetahui_nama', $form->mengetahui_nama);
+    $petugasNama = old('petugas_nama', $form->petugas_nama);
+
+    // Kota + tanggal tanda tangan (mode lihat/cetak): "Yogyakarta, 19 Desember 2026"
+    $tglTtd = $form->petugas_tanggal
+        ? $form->petugas_tanggal->format('d') .
+            ' ' .
+            F::BULAN[$form->petugas_tanggal->month] .
+            ' ' .
+            $form->petugas_tanggal->format('Y')
+        : null;
+    $kotaTtd = trim(($form->petugas_kota ?? '') . ($form->petugas_kota && $tglTtd ? ', ' : '') . ($tglTtd ?? ''));
 @endphp
 
-<div class="paper {{ $edit ? 'edit' : '' }}">
+<div class="paper {{ $edit ? 'edit' : '' }}" id="kertas">
 
-    {{-- ===== HEADER ===== --}}
+    {{-- ===== HEADER (nilai tetap, teks biasa, tidak bisa diubah) ===== --}}
     <table class="hdr">
         <tr>
             <td class="logo" rowspan="2" style="height:68px">
@@ -65,13 +110,13 @@
             <td class="judul" rowspan="2">{{ $dok['perusahaan'] }}<br>{{ $dok['divisi'] }}</td>
             <td class="lbl">Nomor</td>
             <td class="val">
-                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{!! $in('doc_nomor', $form->doc_nomor ?: $dok['nomor']) !!}</div>
+                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{{ $dok['nomor'] }}</div>
             </td>
         </tr>
         <tr>
             <td class="lbl">Tanggal Terbit</td>
             <td class="val">
-                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{!! $in('doc_tanggal', $form->doc_tanggal ?: $dok['tanggal']) !!}</div>
+                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{{ $dok['tanggal'] }}</div>
             </td>
         </tr>
         <tr>
@@ -83,19 +128,19 @@
             </td>
             <td class="lbl">Status Revisi</td>
             <td class="val">
-                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{!! $in('doc_revisi', $form->doc_revisi ?: $dok['revisi']) !!}</div>
+                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{{ $dok['revisi'] }}</div>
             </td>
         </tr>
         <tr>
             <td class="lbl">Halaman</td>
             <td class="val">
-                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{!! $in('doc_halaman', $form->doc_halaman ?: $dok['halaman']) !!}</div>
+                <div style="display:flex; gap:4px; align-items:center">:&nbsp;{{ $dok['halaman'] }}</div>
             </td>
         </tr>
     </table>
 
-    {{-- ===== NO REF / TANGGAL / BUSINESS AREA ===== --}}
-    <table class="ref">
+    {{-- ===== NO REF / TANGGAL / BUSINESS AREA (kosong, diisi sendiri) ===== --}}
+    <table class="ref2">
         <tr>
             <td class="k">No Ref</td>
             <td class="c">:</td>
@@ -104,7 +149,13 @@
         <tr>
             <td class="k">Tanggal</td>
             <td class="c">:</td>
-            <td class="v">{!! $in('tanggal', $tglDefault, 'date', '__ / __ / ____') !!}</td>
+            <td class="v">
+                @if ($edit)
+                    {!! $in('tanggal', $form->tanggal, 'date', '__/__/____') !!}
+                @else
+                    {{ $form->tanggal ? $form->tanggal->format('d/m/Y') : '__/__/____' }}
+                @endif
+            </td>
         </tr>
         <tr>
             <td class="k">Business Area</td>
@@ -208,28 +259,85 @@
         </div>
     </div>
 
-    {{-- ===== KETERANGAN + TANDA TANGAN ===== --}}
-    <table class="ttd">
+    {{-- ===== KETERANGAN + TANDA TANGAN (Mengetahui & Petugas sejajar per baris) ===== --}}
+    <table class="ttd2">
+        <colgroup>
+            <col style="width:30%">
+            <col style="width:35%">
+            <col style="width:35%">
+        </colgroup>
+
+        {{-- baris 1: kota, tanggal (kanan) --}}
         <tr>
-            <td style="width:30%" class="kecil">
+            <td class="ket" rowspan="6">
                 Keterangan :<br>V : Kondisi Baik<br>X : Kondisi Kurang Baik
             </td>
-            <td style="width:35%; text-align:center">
-                Mengetahui,
-                <div class="garis"></div>
-                <div class="nama">{!! $in('mengetahui_nama', $form->mengetahui_nama, 'text', '', 'ctr') !!}</div>
-                <div class="nipp">NIPP. {!! $in('mengetahui_nipp', $form->mengetahui_nipp, 'text', '........................') !!}</div>
+            <td></td>
+            <td>
+                @if ($edit)
+                    <div class="kota-tgl">
+                        <span style="width:150px">{!! $in('petugas_kota', $form->petugas_kota, 'text', '..............................') !!}</span>,
+                        <span style="width:170px">{!! $in('petugas_tanggal', $form->petugas_tanggal, 'date', '..............................') !!}</span>
+                    </div>
+                @else
+                    {{ $kotaTtd !== '' ? $kotaTtd : '......................, ......................' }}
+                @endif
             </td>
-            <td style="width:35%; text-align:center">
-                <div style="display:flex; justify-content:center; gap:4px; align-items:center">
-                    <span style="width:150px">{!! $in('petugas_kota', $form->petugas_kota, 'text', '..............................') !!}</span>,
-                    <span style="width:170px">{!! $in('petugas_tanggal', $form->petugas_tanggal, 'date', '..............................') !!}</span>
-                </div>
-                Petugas
-                <div class="garis" style="height:34px"></div>
-                <div class="nama">{!! $in('petugas_nama', $form->petugas_nama, 'text', '', 'ctr') !!}</div>
-                <div class="nipp">NIPP. {!! $in('petugas_nipp', $form->petugas_nipp, 'text', '........................') !!}</div>
+        </tr>
+
+        {{-- baris 2: judul kolom --}}
+        <tr>
+            <td>Mengetahui,</td>
+            <td>Petugas</td>
+        </tr>
+
+        {{-- baris 3: jabatan --}}
+        <tr>
+            <td>{!! $in('mengetahui_jabatan', $form->mengetahui_jabatan, 'text', $edit ? 'Jabatan' : '', 'ctr') !!}</td>
+            <td>{!! $in('petugas_jabatan', $form->petugas_jabatan, 'text', $edit ? 'Jabatan' : '', 'ctr') !!}</td>
+        </tr>
+
+        {{-- baris 4: ruang tanda tangan --}}
+        <tr>
+            <td class="ruang-ttd"></td>
+            <td class="ruang-ttd"></td>
+        </tr>
+
+        {{-- baris 5: nama (keduanya dropdown) --}}
+        <tr>
+            <td>
+                <div class="nama-box">{!! $pilihPegawai('mengetahui_nama', $mengetahuiNama) !!}</div>
+            </td>
+            <td>
+                <div class="nama-box">{!! $pilihPegawai('petugas_nama', $petugasNama) !!}</div>
+            </td>
+        </tr>
+
+        {{-- baris 6: NIPP --}}
+        <tr>
+            <td>
+                <div class="nipp-box">NIPP. <span class="isi">{!! $in('mengetahui_nipp', $form->mengetahui_nipp, 'text', '........................') !!}</span></div>
+            </td>
+            <td>
+                <div class="nipp-box">NIPP. <span class="isi">{!! $in('petugas_nipp', $form->petugas_nipp, 'text', '........................') !!}</span></div>
             </td>
         </tr>
     </table>
 </div>
+
+{{-- Pilih nama (Mengetahui / Petugas) -> NIPP & jabatan terisi otomatis dari Data Pegawai --}}
+<script>
+    (function() {
+        document.querySelectorAll('select[data-pilih-pegawai]').forEach(function(pilih) {
+            var awalan = pilih.name.replace('_nama', ''); // "mengetahui" atau "petugas"
+            pilih.addEventListener('change', function() {
+                var opt = pilih.options[pilih.selectedIndex];
+                if (!opt || !opt.value) return;
+                var nipp = document.querySelector('[name="' + awalan + '_nipp"]');
+                var jabatan = document.querySelector('[name="' + awalan + '_jabatan"]');
+                if (nipp) nipp.value = opt.dataset.nipp || '';
+                if (jabatan) jabatan.value = opt.dataset.jabatan || '';
+            });
+        });
+    })();
+</script>

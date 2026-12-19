@@ -237,6 +237,11 @@
             <div class="in">
                 <img src="{{ asset('images/logo-kai.png') }}" alt="KAI">
                 <b>Sistem Manajemen Formulir</b>
+                <nav style="margin-left:auto; display:flex; gap:8px">
+                    <a href="{{ route('pemantauan.create') }}" class="btn sm gray">Formulir</a>
+                    <a href="{{ route('pemantauan.index') }}" class="btn sm gray">Riwayat</a>
+                    <a href="{{ route('pegawai.index') }}" class="btn sm orange">Data Pegawai</a>
+                </nav>
             </div>
         </header>
         <main>

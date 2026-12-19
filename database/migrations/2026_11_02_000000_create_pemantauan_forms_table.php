@@ -8,33 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('pemantauan_forms', function (Blueprint $table) {
-            $table->id();
-            $table->string('no_ref')->nullable();
-            $table->date('tanggal')->nullable();
-            $table->string('business_area')->nullable();
-            $table->unsignedTinyInteger('bulan')->nullable();
-            $table->unsignedSmallInteger('tahun')->nullable();
-
-            $table->json('minggu')->nullable();     // minggu[0..3] = {ruangan, tanggal, jam}
-            $table->json('checklist')->nullable();  // checklist[0..6][0..3] = 'V' | 'X' | null
-
-            $table->text('catatan')->nullable();
-
-            $table->string('mengetahui_nama')->nullable();
-            $table->string('mengetahui_nipp')->nullable();
-
-            $table->string('petugas_kota')->nullable();
-            $table->date('petugas_tanggal')->nullable();
-            $table->string('petugas_nama')->nullable();
-            $table->string('petugas_nipp')->nullable();
-
-            $table->timestamps();
+        Schema::table('pemantauan_forms', function (Blueprint $table) {
+            $table->string('mengetahui_jabatan')->nullable();
+            $table->longText('mengetahui_ttd')->nullable();   // tanda tangan digital (PNG base64)
+            $table->string('petugas_jabatan')->nullable();
+            $table->longText('petugas_ttd')->nullable();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('pemantauan_forms');
+        Schema::table('pemantauan_forms', function (Blueprint $table) {
+            $table->dropColumn(['mengetahui_jabatan', 'mengetahui_ttd', 'petugas_jabatan', 'petugas_ttd']);
+        });
     }
 };

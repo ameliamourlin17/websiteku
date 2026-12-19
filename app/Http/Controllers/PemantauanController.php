@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pegawai;
 use App\Models\PemantauanForm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,10 @@ class PemantauanController extends Controller
 
     public function create(): View
     {
-        return view('pemantauan.create', ['form' => new PemantauanForm()]);
+        return view('pemantauan.create', [
+            'form'          => new PemantauanForm(),
+            'daftarPetugas' => $this->daftarPetugas(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,7 +40,10 @@ class PemantauanController extends Controller
 
     public function edit(PemantauanForm $pemantauan): View
     {
-        return view('pemantauan.edit', ['form' => $pemantauan]);
+        return view('pemantauan.edit', [
+            'form'          => $pemantauan,
+            'daftarPetugas' => $this->daftarPetugas(),
+        ]);
     }
 
     public function update(Request $request, PemantauanForm $pemantauan): RedirectResponse
@@ -55,31 +62,39 @@ class PemantauanController extends Controller
             ->with('sukses', 'Formulir dihapus.');
     }
 
+    /** Daftar pegawai untuk dropdown nama (Mengetahui & Petugas) dari Data Pegawai. */
+    private function daftarPetugas()
+    {
+        return Pegawai::orderBy('nama')->get();
+    }
+
     private function bersihkan(Request $request): array
     {
         $data = $request->validate([
-            'no_ref'           => ['nullable', 'string', 'max:50'],
-            'tanggal'          => ['nullable', 'date'],
-            'business_area'    => ['nullable', 'string', 'max:50'],
-            'bulan'            => ['nullable', 'integer', 'between:1,12'],
-            'tahun'            => ['nullable', 'integer', 'between:2000,2100'],
+            'no_ref'             => ['nullable', 'string', 'max:50'],
+            'tanggal'            => ['nullable', 'date'],
+            'business_area'      => ['nullable', 'string', 'max:50'],
+            'bulan'              => ['nullable', 'integer', 'between:1,12'],
+            'tahun'              => ['nullable', 'integer', 'between:2000,2100'],
 
-            'minggu'           => ['nullable', 'array', 'max:' . PemantauanForm::JUMLAH_MINGGU],
-            'minggu.*.ruangan' => ['nullable', 'string', 'max:100'],
-            'minggu.*.tanggal' => ['nullable', 'date'],
-            'minggu.*.jam'     => ['nullable', 'string', 'max:20'],
+            'minggu'             => ['nullable', 'array', 'max:' . PemantauanForm::JUMLAH_MINGGU],
+            'minggu.*.ruangan'   => ['nullable', 'string', 'max:100'],
+            'minggu.*.tanggal'   => ['nullable', 'date'],
+            'minggu.*.jam'       => ['nullable', 'string', 'max:20'],
 
-            'checklist'        => ['nullable', 'array'],
-            'checklist.*.*'    => ['nullable', 'in:V,X'],
+            'checklist'          => ['nullable', 'array'],
+            'checklist.*.*'      => ['nullable', 'in:V,X'],
 
-            'catatan'          => ['nullable', 'string', 'max:3000'],
+            'catatan'            => ['nullable', 'string', 'max:3000'],
 
-            'mengetahui_nama'  => ['nullable', 'string', 'max:100'],
-            'mengetahui_nipp'  => ['nullable', 'string', 'max:50'],
-            'petugas_kota'     => ['nullable', 'string', 'max:100'],
-            'petugas_tanggal'  => ['nullable', 'date'],
-            'petugas_nama'     => ['nullable', 'string', 'max:100'],
-            'petugas_nipp'     => ['nullable', 'string', 'max:50'],
+            'mengetahui_nama'    => ['nullable', 'string', 'max:100'],
+            'mengetahui_jabatan' => ['nullable', 'string', 'max:100'],
+            'mengetahui_nipp'    => ['nullable', 'string', 'max:50'],
+            'petugas_kota'       => ['nullable', 'string', 'max:100'],
+            'petugas_tanggal'    => ['nullable', 'date'],
+            'petugas_nama'       => ['nullable', 'string', 'max:100'],
+            'petugas_jabatan'    => ['nullable', 'string', 'max:100'],
+            'petugas_nipp'       => ['nullable', 'string', 'max:50'],
         ]);
 
         $checklist = [];

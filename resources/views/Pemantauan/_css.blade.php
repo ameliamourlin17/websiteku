@@ -132,26 +132,57 @@
         padding: 5px 14px;
     }
 
-    /* no ref */
-    .ref {
-        width: 330px !important;
-        margin: 14px 0;
+    /* ===== No Ref / Tanggal / Business Area: satu kotak, garis antarbaris saja ===== */
+    .paper table.ref2 {
+        width: 100%;
+        table-layout: fixed;
+        margin: 10px 0 14px;
     }
 
-    .ref td.k {
-        width: 95px;
-    }
-
-    .ref td.c {
-        width: 14px;
+    .paper .ref2 td {
+        height: 30px;
+        padding: 0 8px;
+        vertical-align: middle;
         border-left: 0;
         border-right: 0;
-        text-align: center;
-        padding: 0;
     }
 
-    .ref td.v {
-        border-left: 0;
+    .paper .ref2 tr:first-child td {
+        border-top: 1px solid #000;
+    }
+
+    .paper .ref2 tr:last-child td {
+        border-bottom: 1px solid #000;
+    }
+
+    .paper .ref2 tr td:first-child {
+        border-left: 1px solid #000;
+    }
+
+    .paper .ref2 tr td:last-child {
+        border-right: 1px solid #000;
+    }
+
+    .ref2 td.k {
+        width: 150px;
+    }
+
+    .ref2 td.c {
+        width: 20px;
+        padding: 0;
+        text-align: center;
+    }
+
+    .ref2 td.v {
+        padding: 0 6px;
+    }
+
+    .paper.edit .ref2 .in {
+        width: 240px;
+        height: 24px;
+        min-height: 0;
+        padding: 0 8px;
+        text-align: left;
     }
 
     /* tabel checklist */
@@ -201,64 +232,108 @@
         white-space: pre-line;
     }
 
-    .ttd {
+    /* ===== Tanda tangan: Mengetahui & Petugas sejajar per baris ===== */
+    .paper table.ttd2 {
         margin-top: 12px;
+        table-layout: fixed;
     }
 
-    .ttd td {
-        border: 0 !important;
-        padding: 2px 4px;
+    .paper .ttd2 td {
+        border: 0;
+        padding: 2px 10px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .paper .ttd2 td.ket {
+        padding-left: 4px;
+        text-align: left;
         vertical-align: top;
-    }
-
-    .garis {
-        height: 50px;
-    }
-
-    .nama {
-        font-weight: 700;
-        border-bottom: 1px dotted #000;
-        margin: 0 auto;
-        width: 75%;
-        min-height: 15px;
-    }
-
-    .nipp {
-        display: flex;
-        justify-content: center;
-        gap: 4px;
-        align-items: center;
-        margin-top: 2px;
-    }
-
-    .nipp .in {
-        width: 150px;
-    }
-
-    .kecil {
         font-size: 9px;
     }
 
+    .ttd2 .ruang-ttd {
+        height: 44px;
+    }
+
+    .ttd2 .kota-tgl {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Halaman lihat/cetak: kota + tanggal rapat dalam satu baris, mis. "Yogyakarta, 19 Desember 2026" */
+    .paper:not(.edit) .ttd2 .kota-tgl {
+        display: block;
+    }
+
+    .ttd2 .nama-box {
+        min-height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-bottom: 1px solid #000;
+        font-weight: 700;
+    }
+
+    .ttd2 .nipp-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .ttd2 .nipp-box .isi {
+        flex: 0 0 auto;
+    }
+
+    .paper.edit .ttd2 .nipp-box .isi {
+        flex: 0 1 200px;
+    }
+
+    /* Halaman lihat/cetak: angka NIPP menempel pada tulisan "NIPP." */
+    .paper:not(.edit) .ttd2 .nipp-box .isi {
+        flex: 0 0 auto;
+    }
+
+    .paper.edit .ttd2 .in {
+        height: 26px;
+        min-height: 0;
+        text-align: center;
+    }
+
+    .ttd2 select.in {
+        font-size: 11px;
+        font-weight: 700;
+        text-align-last: center;
+    }
+
+    /* ===== CETAK: A4 landscape, 1 halaman ===== */
     @media print {
         @page {
             size: A4 landscape;
-            margin: 10mm;
+            margin: 8mm;
         }
 
         html,
         body {
             background: #fff !important;
+            height: auto !important;
         }
 
         .no-print {
             display: none !important;
         }
 
+        /* zoom 0.82 hanya cadangan; skrip di bawah menimpanya dengan nilai pas */
         .paper {
             max-width: none;
             margin: 0;
             padding: 0;
             box-shadow: none;
+            zoom: 0.82;
+            width: calc(100% / 0.82);
         }
 
         .paper table,
@@ -276,3 +351,48 @@
         }
     }
 </style>
+
+<script>
+    // Cetak 1 halaman: ukur tinggi formulir pada lebar kertas A4 landscape (281 mm),
+    // lalu perkecil seperlunya supaya muat dalam tinggi 188 mm.
+    (function() {
+        var gaya = ['zoom', 'width', 'maxWidth', 'margin', 'padding', 'boxShadow'];
+
+        function ambil() {
+            var el = document.getElementById('kertas');
+            return el && !el.classList.contains('edit') ? el : null;
+        }
+
+        function pasKeSatuHalaman() {
+            var el = ambil();
+            if (!el) return;
+            var mm = 96 / 25.4;
+            var lebar = 281 * mm;
+            var tinggiMax = 188 * mm;
+
+            gaya.forEach(function(k) {
+                el.style[k] = '';
+            });
+            el.style.width = lebar + 'px';
+            el.style.maxWidth = 'none';
+            el.style.margin = '0';
+            el.style.padding = '0';
+            el.style.boxShadow = 'none';
+
+            var z = Math.min(1, tinggiMax / el.offsetHeight);
+            el.style.zoom = z;
+            el.style.width = (lebar / z) + 'px';
+        }
+
+        function kembalikan() {
+            var el = ambil();
+            if (!el) return;
+            gaya.forEach(function(k) {
+                el.style[k] = '';
+            });
+        }
+
+        window.addEventListener('beforeprint', pasKeSatuHalaman);
+        window.addEventListener('afterprint', kembalikan);
+    })();
+</script>
