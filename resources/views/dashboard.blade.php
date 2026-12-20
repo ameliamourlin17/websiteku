@@ -1,946 +1,523 @@
-@php
-    $namaUser = auth()->user()->name ?? 'Admin KAI';
-    $emailUser = auth()->user()->email ?? 'admin@kai.id';
-    $inisial = strtoupper(
-        collect(preg_split('/\s+/', trim($namaUser)))->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode(''),
-    );
-@endphp
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.app')
+@section('title', 'Dashboard Formulir')
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - Formulir KAI</title>
-    <link rel="icon" href="{{ asset('images/logo-kai.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@use('App\Models\PemantauanForm', 'F')
+
+@push('head')
     <style>
-        :root {
-            --blue: #1b5cf3;
-            --blue-soft: #e9f0ff;
-            --ink: #111426;
-            --muted: #6b7185;
-            --line: #eceef4;
-            --bg: #f6f7fb;
-            --green: #16a34a;
-            --green-soft: #e4f7ec;
-            --red: #dc2626;
-            --red-soft: #fdecec;
-            --orange: #ea6a1f;
-            --orange-soft: #fff0e5;
-            --teal: #1fb5b0;
-            --sidebar: 240px;
+        .dash .alert {
+            border-radius: 12px;
         }
 
-        * {
-            box-sizing: border-box;
+        .dash .panel {
+            background: #fff;
+            border: 1px solid #e5e9f2;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
+            margin-bottom: 28px;
         }
 
-        body {
+        .dash .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .dash .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .dash .ico-box {
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #e5e9f2;
+            border-radius: 16px;
+            background: #fff;
+            color: #f59e0b;
+            box-shadow: 0 2px 6px rgba(16, 24, 40, .08);
+        }
+
+        .dash .ico-box .ik {
+            width: 28px;
+            height: 28px;
+        }
+
+        .dash h1 {
             margin: 0;
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            font-size: 14px;
+            font-size: 24px;
+            font-weight: 800;
+            color: #111827;
         }
 
-        a {
-            color: inherit;
+        .dash .sub {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .dash .tools {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dash .search {
+            position: relative;
+        }
+
+        .dash .search .ik {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #94a3b8;
+        }
+
+        .dash .search input {
+            width: 260px;
+            padding: 11px 12px 11px 38px;
+            border: 1px solid #e5e9f2;
+            border-radius: 10px;
+            background: #f8fafc;
+            font: inherit;
+        }
+
+        .dash .btn-primary {
+            display: inline-block;
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 18px;
+            background: #1d5cff;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .dash .btn-primary:hover {
+            background: #1448d6;
+        }
+
+        /* baris formulir */
+        .dash .row {
+            display: grid;
+            grid-template-columns: 1.1fr 1.1fr 1.2fr 1.4fr .7fr auto;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border: 1px solid #e5e9f2;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(16, 24, 40, .06);
+        }
+
+        .dash .lbl {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 400;
+            color: #64748b;
+        }
+
+        .dash .val {
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+            word-break: break-word;
+        }
+
+        .dash .acts {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dash .acts form {
+            margin: 0;
+        }
+
+        .dash .ibtn {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
             text-decoration: none;
         }
 
-        /* ===== SIDEBAR ===== */
-        .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: var(--sidebar);
-            background: #fff;
-            border-right: 1px solid var(--line);
-            display: flex;
-            flex-direction: column;
-            z-index: 30;
-            transition: transform .25s ease;
+        .dash .ibtn.blue {
+            background: #eaf1ff;
+            color: #1d5cff;
         }
 
-        .brand {
-            height: 66px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 0 22px;
-            border-bottom: 1px solid var(--line);
+        .dash .ibtn.amber {
+            background: #fff6dc;
+            color: #e0a100;
         }
 
-        .brand .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 800;
-            font-size: 16px;
+        .dash .ibtn.green {
+            background: #e6f8ee;
+            color: #12a150;
         }
 
-        .brand .logo img {
-            height: 20px;
+        .dash .ibtn.red {
+            background: #fdeceb;
+            color: #e03131;
         }
 
-        .icon-btn {
-            border: 0;
-            background: none;
-            cursor: pointer;
-            color: #4a5068;
-            display: grid;
-            place-items: center;
-            padding: 4px;
-            border-radius: 6px;
-        }
-
-        .icon-btn:hover {
-            background: #f1f3f9;
-        }
-
-        .icon-btn svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        .menu {
-            padding: 18px 14px;
-            flex: 1;
-        }
-
-        .menu a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 12px;
-            border-radius: 10px;
-            color: #2f3550;
-            font-weight: 500;
-            margin-bottom: 4px;
-        }
-
-        .menu a svg {
+        .dash .ik {
             width: 18px;
             height: 18px;
-            flex: none;
         }
 
-        .menu a:hover {
-            background: #f3f5fa;
+        .dash .kosong {
+            padding: 28px;
+            text-align: center;
+            color: #64748b;
+            border: 1px dashed #d9dfeb;
+            border-radius: 14px;
         }
 
-        .menu a.active {
-            background: var(--blue-soft);
-            color: var(--blue);
-            font-weight: 600;
-        }
-
-        .me {
+        .dash .paging {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 16px 20px;
-            border-top: 1px solid var(--line);
+            margin-top: 16px;
+            font-size: 14px;
+            color: #64748b;
         }
 
-        .avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--teal);
-            color: #fff;
-            font-weight: 700;
-            font-size: 12px;
-            display: grid;
-            place-items: center;
-            flex: none;
-        }
-
-        .me b {
-            display: block;
-            font-size: 13px;
-        }
-
-        .me small {
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        /* ===== AREA KONTEN ===== */
-        .wrap {
-            margin-left: var(--sidebar);
-            transition: margin .25s ease;
-            min-height: 100vh;
-        }
-
-        body.collapsed .sidebar {
-            transform: translateX(-100%);
-        }
-
-        body.collapsed .wrap {
-            margin-left: 0;
-        }
-
-        .topbar {
-            height: 66px;
-            background: #fff;
-            border-bottom: 1px solid var(--line);
+        /* data penandatangan */
+        .dash .sec-head {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 32px;
-            position: sticky;
-            top: 0;
-            z-index: 20;
-        }
-
-        .topbar .l {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .topbar .only-collapsed {
-            display: none;
-        }
-
-        body.collapsed .topbar .only-collapsed {
-            display: grid;
-        }
-
-        .topbar h1 {
-            margin: 0;
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -.01em;
-        }
-
-        main {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 36px 32px 48px;
-        }
-
-        /* ===== KARTU ===== */
-        .card {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 22px;
-            box-shadow: 0 1px 3px rgba(17, 20, 38, .04);
-            margin-bottom: 20px;
-        }
-
-        .card-hd {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             margin-bottom: 18px;
-            flex-wrap: wrap;
         }
 
-        .ttl {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .ibox {
+        .dash .sec-ico {
             width: 40px;
             height: 40px;
-            border-radius: 12px;
-            background: var(--blue-soft);
-            color: var(--blue);
             display: grid;
             place-items: center;
-            flex: none;
+            border-radius: 10px;
+            background: #eaf1ff;
+            color: #1d5cff;
         }
 
-        .ibox svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .ttl h2 {
+        .dash .sec-head h2 {
             margin: 0;
-            font-size: 17px;
+            font-size: 20px;
             font-weight: 800;
+            color: #111827;
         }
 
-        .ttl p {
-            margin: 2px 0 0;
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        .tools {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .search {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #f3f4f9;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 0 12px;
-            height: 38px;
-            width: 210px;
-            color: var(--muted);
-        }
-
-        .search svg {
-            width: 15px;
-            height: 15px;
-            flex: none;
-        }
-
-        .search input {
-            border: 0;
-            outline: 0;
-            background: none;
-            font: inherit;
-            font-size: 13px;
-            width: 100%;
-            color: var(--ink);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--blue);
-            color: #fff;
-            font-weight: 700;
-            font-size: 13px;
-            padding: 0 18px;
-            height: 38px;
-            border-radius: 10px;
-            border: 0;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .btn:hover {
-            filter: brightness(.94);
-        }
-
-        .btn.sm {
-            height: 30px;
-            padding: 0 12px;
-            font-size: 12px;
-            border-radius: 8px;
-        }
-
-        .btn.ghost {
-            background: #f1f3f9;
-            color: var(--ink);
-        }
-
-        /* ===== STATISTIK ===== */
-        .stats {
+        .dash .ttd-form {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            align-items: end;
             gap: 14px;
-            box-shadow: 0 1px 3px rgba(17, 20, 38, .04);
+            margin-bottom: 22px;
         }
 
-        .stat .ibox {
-            width: 46px;
-            height: 46px;
-        }
-
-        .stat .n {
-            font-size: 26px;
-            font-weight: 800;
-            line-height: 1.1;
-        }
-
-        .stat .t {
+        .dash .ttd-form label {
+            margin-bottom: 6px;
             font-size: 12px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .ibox.green {
-            background: var(--green-soft);
-            color: var(--green);
-        }
-
-        .ibox.red {
-            background: var(--red-soft);
-            color: var(--red);
-        }
-
-        .ibox.orange {
-            background: var(--orange-soft);
-            color: var(--orange);
-        }
-
-        /* ===== TABEL ===== */
-        .scroll {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            text-align: left;
-            font-size: 11px;
             font-weight: 700;
+            letter-spacing: .05em;
             text-transform: uppercase;
-            color: #4a5068;
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--line);
-            white-space: nowrap;
+            color: #475569;
         }
 
-        th:last-child,
-        td:last-child {
-            text-align: right;
+        .dash .ttd-form label i {
+            color: #e03131;
+            font-style: normal;
         }
 
-        td {
-            padding: 14px 12px;
-            border-bottom: 1px solid var(--line);
-            font-size: 13px;
+        .dash .field {
+            position: relative;
         }
 
-        tbody tr:last-child td {
-            border-bottom: 0;
+        .dash .field .ik {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: #94a3b8;
         }
 
-        tbody tr:hover {
-            background: #fafbfe;
+        .dash .field input {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 1px solid #d9dfeb;
+            border-radius: 10px;
+            background: #f8fafc;
+            font: inherit;
         }
 
-        .empty {
-            text-align: center !important;
-            color: var(--muted);
-            padding: 34px 12px;
-        }
-
-        .tag {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 99px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .tag.ok {
-            background: var(--green-soft);
-            color: var(--green);
-        }
-
-        .tag.bad {
-            background: var(--red-soft);
-            color: var(--red);
-        }
-
-        .tag.none {
-            background: #eceef5;
-            color: var(--muted);
-        }
-
-        .actions {
-            display: inline-flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        /* ===== GRAFIK ===== */
-        .cols {
-            display: grid;
-            grid-template-columns: 3fr 2fr;
-            gap: 20px;
-            align-items: start;
-        }
-
-        .cols .card {
-            margin-bottom: 20px;
-        }
-
-        .row-s {
-            margin-bottom: 16px;
-        }
-
-        .row-s .top {
+        .dash .pg {
             display: flex;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 7px;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            border: 1px solid #e5e9f2;
+            border-radius: 12px;
         }
 
-        .row-s .top span {
-            color: var(--muted);
-            font-weight: 500;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        .bar {
-            height: 10px;
-            background: #eceef5;
-            border-radius: 99px;
-            overflow: hidden;
-            display: flex;
-        }
-
-        .bar i {
-            display: block;
-            height: 100%;
-        }
-
-        .bar .v {
-            background: var(--green);
-        }
-
-        .bar .x {
-            background: var(--red);
-        }
-
-        .legend {
+        .dash .pg .info {
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-
-        .legend b {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            margin-right: 6px;
-        }
-
-        .donut-wrap {
-            display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 18px;
+            gap: 8px;
         }
 
-        .donut {
-            width: 160px;
-            height: 160px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-        }
-
-        .donut>div {
-            width: 108px;
-            height: 108px;
-            background: #fff;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            text-align: center;
-        }
-
-        .donut b {
-            font-size: 26px;
-            font-weight: 800;
-            display: block;
-            line-height: 1;
-        }
-
-        .donut small {
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .trend {
-            display: flex;
-            align-items: flex-end;
-            gap: 12px;
-            height: 160px;
-        }
-
-        .trend .col {
-            flex: 1;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-        }
-
-        .trend .b {
-            width: 100%;
-            max-width: 40px;
-            background: var(--blue);
-            border-radius: 7px 7px 0 0;
-        }
-
-        .trend .b.zero {
-            background: #dfe3ee;
-        }
-
-        .trend span {
-            font-size: 11px;
-            color: var(--muted);
-            white-space: nowrap;
-        }
-
-        .trend em {
-            font-style: normal;
-            font-size: 12px;
+        .dash .pg .nama {
             font-weight: 700;
+            color: #111827;
         }
 
-        /* ===== RESPONSIF ===== */
-        @media (max-width: 1100px) {
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .cols {
-                grid-template-columns: 1fr;
-            }
+        .dash .chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #e5e9f2;
+            color: #475569;
+            font-size: 12px;
         }
 
-        @media (max-width: 800px) {
-            .wrap {
-                margin-left: 0;
-            }
-
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            body.open-mobile .sidebar {
-                transform: none;
-                box-shadow: 0 0 40px rgba(0, 0, 0, .25);
-            }
-
-            .topbar .only-collapsed {
-                display: grid;
-            }
-
-            .topbar {
-                padding: 0 16px;
-            }
-
-            main {
-                padding: 20px 16px 40px;
-            }
-
-            .search {
-                width: 150px;
-            }
+        .dash .pg .ibtn {
+            width: 36px;
+            height: 36px;
         }
 
-        @media (max-width: 520px) {
-            .stats {
+        @media (max-width: 900px) {
+            .dash .row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dash .row .acts {
+                grid-column: 1 / -1;
+            }
+
+            .dash .ttd-form {
                 grid-template-columns: 1fr;
             }
 
-            .tools {
+            .dash .search input {
                 width: 100%;
             }
 
-            .search {
-                flex: 1;
+            .dash .tools {
+                width: 100%;
+                flex-wrap: wrap;
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
+@php
+    $ikon = fn(
+        string $isi,
+    ) => '<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' .
+        $isi .
+        '</svg>';
 
-    {{-- ===== SIDEBAR ===== --}}
-    <aside class="sidebar" id="sidebar">
-        <div class="brand">
-            <button class="icon-btn" type="button" id="toggleIn" aria-label="Tutup menu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
-            <div class="logo">
-                <img src="{{ asset('images/logo-kai.png') }}" alt="KAI">
-                <span>Formulir</span>
+    $svg = [
+        'papan' =>
+            '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+        'cari' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        'mata' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'pensil' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        'printer' =>
+            '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+        'sampah' =>
+            '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+        'orang' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'kartu' =>
+            '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/>',
+        'tas' =>
+            '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+    ];
+
+    $totalItem = count(F::SUBJECTS) * F::JUMLAH_MINGGU;
+@endphp
+
+@section('content')
+    <div class="dash">
+
+        @if (session('sukses'))
+            <div class="alert">{{ session('sukses') }}</div>
+        @endif
+
+        {{-- ===== DAFTAR FORMULIR ===== --}}
+        <section class="panel">
+            <div class="panel-head">
+                <div class="title-wrap">
+                    <div class="ico-box">{!! $ikon($svg['papan']) !!}</div>
+                    <div>
+                        <h1>Monitoring Ruang Jaringan</h1>
+                        <p class="sub">Daftar semua formulir checklist pemantauan ruang perangkat jaringan kantor IT</p>
+                    </div>
+                </div>
+
+                <div class="tools">
+                    <form method="GET" action="{{ route('dashboard') }}" class="search">
+                        {!! $ikon($svg['cari']) !!}
+                        <input type="text" name="q" value="{{ $q }}" placeholder="Cari data...">
+                    </form>
+                    <a href="{{ route('pemantauan.create') }}" class="btn-primary">Tambah Formulir</a>
+                </div>
             </div>
-        </div>
 
-        <nav class="menu">
-            <a href="{{ url('/dashboard') }}" class="active">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                </svg>
-                Dashboard
-            </a>
-            <a href="{{ url('/pemantauan') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-                    <path d="M14 3v5h5M9 13h6M9 17h6" />
-                </svg>
-                Formulir
-            </a>
-        </nav>
+            @forelse ($forms as $f)
+                @php
+                    $terisi = collect($f->checklist ?? [])
+                        ->flatten()
+                        ->filter()
+                        ->count();
+                    $tglPelaksanaan = $f->tanggal
+                        ? $f->tanggal->format('d') . ' ' . F::BULAN[$f->tanggal->month] . ' ' . $f->tanggal->format('Y')
+                        : '-';
+                @endphp
+                <div class="row">
+                    <div>
+                        <span class="lbl">No. Ref</span>
+                        <span class="val">{{ $f->no_ref ?: '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Bulan</span>
+                        <span class="val">{{ $f->bulan ? F::BULAN[$f->bulan] . ' ' . $f->tahun : '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Nama Petugas</span>
+                        <span class="val">{{ $f->petugas_nama ?: '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Tgl Pelaksanaan</span>
+                        <span class="val">{{ $tglPelaksanaan }}</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Items</span>
+                        <span class="val">{{ $terisi }}/{{ $totalItem }}</span>
+                    </div>
+                    <div class="acts">
+                        <a href="{{ route('pemantauan.show', $f) }}" class="ibtn blue"
+                            title="Lihat">{!! $ikon($svg['mata']) !!}</a>
+                        <a href="{{ route('pemantauan.edit', $f) }}" class="ibtn amber"
+                            title="Edit">{!! $ikon($svg['pensil']) !!}</a>
+                        <a href="{{ route('pemantauan.show', ['pemantauan' => $f, 'cetak' => 1]) }}" target="_blank"
+                            class="ibtn green" title="Cetak">{!! $ikon($svg['printer']) !!}</a>
+                        <form action="{{ route('pemantauan.destroy', $f) }}" method="POST"
+                            onsubmit="return confirm('Hapus formulir ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="ibtn red" title="Hapus">{!! $ikon($svg['sampah']) !!}</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="kosong">
+                    {{ $q !== '' ? 'Tidak ada formulir yang cocok dengan pencarian.' : 'Belum ada formulir. Klik “Tambah Formulir”.' }}
+                </div>
+            @endforelse
 
-        <div class="me">
-            <div class="avatar">{{ $inisial }}</div>
-            <div>
-                <b>{{ $namaUser }}</b>
-                <small>{{ $emailUser }}</small>
+            @if ($forms->hasPages())
+                <div class="paging">
+                    @if ($forms->previousPageUrl())
+                        <a class="btn sm gray" href="{{ $forms->previousPageUrl() }}">‹ Sebelumnya</a>
+                    @endif
+                    <span>Halaman {{ $forms->currentPage() }} dari {{ $forms->lastPage() }}</span>
+                    @if ($forms->nextPageUrl())
+                        <a class="btn sm gray" href="{{ $forms->nextPageUrl() }}">Berikutnya ›</a>
+                    @endif
+                </div>
+            @endif
+        </section>
+
+        {{-- ===== DATA PENANDATANGAN FORMULIR ===== --}}
+        <section class="panel" id="penandatangan">
+            <div class="sec-head">
+                <div class="sec-ico">{!! $ikon($svg['pensil']) !!}</div>
+                <h2>Data Penandatangan Formulir</h2>
             </div>
-        </div>
-    </aside>
 
-    <div class="wrap">
-        {{-- ===== TOPBAR ===== --}}
-        <header class="topbar">
-            <div class="l">
-                <button class="icon-btn only-collapsed" type="button" id="toggleOut" aria-label="Buka menu">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round">
-                        <path d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <h1>Dashboard Formulir Checklist</h1>
-            </div>
-            <div class="avatar">{{ $inisial }}</div>
-        </header>
-
-        <main>
-            {{-- ===== STATISTIK ===== --}}
-            <section class="stats">
-                <div class="stat">
-                    <div class="ibox">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-                            <path d="M14 3v5h5" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="n">{{ $totalForm }}</div>
-                        <div class="t">Total Formulir</div>
-                    </div>
+            @if ($errors->any())
+                <div class="err">
+                    <b>Periksa kembali isian Anda:</b>
+                    <ul>
+                        @foreach ($errors->all() as $e)
+                            <li>{{ $e }}</li>
+                        @endforeach
+                    </ul>
                 </div>
+            @endif
 
-                <div class="stat">
-                    <div class="ibox orange">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" />
-                            <path d="M16 2v4M8 2v4M3 10h18" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="n">{{ $formBulanIni }}</div>
-                        <div class="t">Formulir Bulan Ini</div>
-                    </div>
-                </div>
-
-                <div class="stat">
-                    <div class="ibox green">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 6L9 17l-5-5" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="n">{{ $totalV }}</div>
-                        <div class="t">Kondisi Baik (V)</div>
-                    </div>
-                </div>
-
-                <div class="stat">
-                    <div class="ibox red">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="n">{{ $totalX }}</div>
-                        <div class="t">Kondisi Kurang Baik (X)</div>
-                    </div>
-                </div>
-            </section>
-
-            {{-- ===== FORMULIR TERBARU ===== --}}
-            <section class="card">
-                <div class="card-hd">
-                    <div class="ttl">
-                        <div class="ibox">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
-                                <path d="M9 12l2 2 4-4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2>Formulir Pemantauan Ruang Jaringan</h2>
-                            <p>5 formulir checklist terakhir yang dibuat</p>
-                        </div>
-                    </div>
-
-                    <div class="tools">
-                        <label class="search">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="M21 21l-4.3-4.3" />
-                            </svg>
-                            <input type="text" id="cari" placeholder="Cari data...">
-                        </label>
-                        <a href="{{ url('/pemantauan/create') }}" class="btn">Tambah Formulir</a>
-                    </div>
-                </div>
-
-                <div class="scroll">
-                    <table id="tabel">
-                        <thead>
-                            <tr>
-                                <th>No. Ref</th>
-                                <th>Periode</th>
-                                <th>Nama Petugas</th>
-                                <th>Tanggal Pelaksanaan</th>
-                                <th>Status</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($terbaru as $f)
-                                @php
-                                    $flat = collect($f->checklist ?? [])
-                                        ->flatten()
-                                        ->filter();
-                                    $adaX = $flat->contains('X');
-
-                                    $tglPertama = collect($f->minggu ?? [])
-                                        ->pluck('tanggal')
-                                        ->filter()
-                                        ->first();
-                                    try {
-                                        $tglTampil = $tglPertama
-                                            ? \Illuminate\Support\Carbon::parse($tglPertama)->translatedFormat('d F Y')
-                                            : '-';
-                                    } catch (\Throwable $e) {
-                                        $tglTampil = $tglPertama ?: '-';
-                                    }
-                                @endphp
-                                <tr>
-                                    <td><b>{{ $f->no_ref ?: '-' }}</b></td>
-                                    <td>{{ $f->nama_bulan ?: '-' }} {{ $f->tahun }}</td>
-                                    <td>{{ $f->petugas_nama ?: '-' }}</td>
-                                    <td>{{ $tglTampil }}</td>
-                                    <td>
-                                        @if ($flat->isEmpty())
-                                            <span class="tag none">Belum diisi</span>
-                                        @elseif ($adaX)
-                                            <span class="tag bad">Ada temuan</span>
-                                        @else
-                                            <span class="tag ok">Normal</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="actions">
-                                            <a href="{{ route('pemantauan.show', $f) }}"
-                                                class="btn ghost sm">Lihat</a>
-                                            <a href="{{ route('pemantauan.edit', $f) }}" class="btn sm">Edit</a>
-                                        </span>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="empty">
-                                        Belum ada formulir. Klik “Tambah Formulir”.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            {{-- ===== GRAFIK ===== --}}
-            <section class="cols">
-                <div class="card">
-                    <div class="card-hd">
-                        <div class="ttl">
-                            <div class="ibox">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h2>Kondisi per Subject</h2>
-                                <p>Akumulasi seluruh formulir</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    @foreach ($perSubject as $s)
-                        @php
-                            $jml = $s['v'] + $s['x'];
-                            $pv = $jml > 0 ? round(($s['v'] / $jml) * 100) : 0;
-                            $px = $jml > 0 ? 100 - $pv : 0;
-                        @endphp
-                        <div class="row-s">
-                            <div class="top">
-                                {{ $s['nama'] }}
-                                <span>
-                                    @if ($jml > 0)
-                                        {{ $s['v'] }} baik &middot; {{ $s['x'] }} kurang baik
-                                    @else
-                                        Belum ada data
-                                    @endif
-                                </span>
-                            </div>
-                            <div class="bar">
-                                <i class="v" style="width:{{ $pv }}%"></i>
-                                <i class="x" style="width:{{ $px }}%"></i>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    <div class="legend">
-                        <div><b style="background:var(--green)"></b>Kondisi Baik (V)</div>
-                        <div><b style="background:var(--red)"></b>Kurang Baik (X)</div>
-                    </div>
-                </div>
-
+            <form method="POST" action="{{ route('pegawai.store') }}" class="ttd-form">
+                @csrf
                 <div>
-                    <div class="card">
-                        <div class="card-hd">
-                            <div class="ttl">
-                                <div class="ibox green">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 12a9 9 0
+                    <label>Nama <i>*</i></label>
+                    <div class="field">
+                        {!! $ikon($svg['orang']) !!}
+                        <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Nama" required>
+                    </div>
+                </div>
+                <div>
+                    <label>NIPP <i>*</i></label>
+                    <div class="field">
+                        {!! $ikon($svg['kartu']) !!}
+                        <input type="text" name="nipp" value="{{ old('nipp') }}" placeholder="NIPP" required>
+                    </div>
+                </div>
+                <div>
+                    <label>Jabatan</label>
+                    <div class="field">
+                        {!! $ikon($svg['tas']) !!}
+                        <input type="text" name="jabatan" value="{{ old('jabatan') }}" placeholder="Jabatan">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Tambah</button>
+            </form>
+
+            @forelse ($pegawai as $p)
+                <div class="pg">
+                    <div class="info">
+                        <span class="nama">{{ $p->nama }}</span>
+                        <span class="chip">NIPP: {{ $p->nipp }}</span>
+                        @if ($p->jabatan)
+                            <span class="chip">{{ $p->jabatan }}</span>
+                        @endif
+                    </div>
+                    <div class="acts">
+                        <a href="{{ route('pegawai.edit', $p) }}" class="ibtn amber"
+                            title="Edit">{!! $ikon($svg['pensil']) !!}</a>
+                        <form action="{{ route('pegawai.destroy', $p) }}" method="POST"
+                            onsubmit="return confirm('Hapus penandatangan ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="ibtn red" title="Hapus">{!! $ikon($svg['sampah']) !!}</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="kosong">Belum ada penandatangan. Isi form di atas lalu klik “Tambah”.</div>
+            @endforelse
+        </section>
+    </div>
+@endsection

@@ -1,17 +1,20 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PemantauanController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama = formulir kosong
-Route::redirect('/', '/pemantauan/create');
+// Halaman pertama = dashboard
+Route::redirect('/', '/dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+// Daftar formulir lama diarahkan ke dashboard (nama route dipertahankan)
+Route::get('/riwayat', [DashboardController::class, 'index'])->name('pemantauan.index');
+
 Route::redirect('/pemantauan', '/pemantauan/create');
-
-// Daftar formulir yang sudah tersimpan
-Route::get('/riwayat', [PemantauanController::class, 'index'])->name('pemantauan.index');
-
 Route::resource('pemantauan', PemantauanController::class)->except('index');
 
-// Data pegawai (sumber dropdown nama petugas)
-Route::resource('pegawai', PegawaiController::class)->only(['index', 'store', 'update', 'destroy']);
+// Data Pegawai (penandatangan) dikelola dari dashboard
+Route::redirect('/pegawai', '/dashboard#penandatangan')->name('pegawai.index');
+Route::resource('pegawai', PegawaiController::class)->except(['index', 'show']);
