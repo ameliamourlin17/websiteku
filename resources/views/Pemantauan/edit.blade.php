@@ -11,8 +11,7 @@
         <div class="toolbar no-print">
             <span>Ubah isian lalu klik Simpan.</span>
             <div class="act">
-                <a href="{{ route('pegawai.index') }}" class="btn gray">Data Pegawai</a>
-                <a href="{{ route('pemantauan.show', $form) }}" class="btn red">Batal</a>
+                <a href="{{ route('formulir.monitoring') }}" class="btn red">Kembali</a>
                 <button type="submit" class="btn green">Simpan &amp; Lihat PDF</button>
             </div>
         </div>
