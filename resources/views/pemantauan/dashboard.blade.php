@@ -1,52 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
-@section('title', 'Dashboard Pemantauan')
+@section('title', 'Monitoring Ruang Jaringan')
+@section('judul', 'Monitoring Ruang Jaringan')
 
 @push('head')
     <style>
         .dash {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 12px 40px;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #1e293b;
-        }
-
-        .dash .card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 22px 24px;
-            margin-bottom: 22px;
-            box-shadow: 0 2px 14px rgba(15, 23, 42, .08);
-        }
-
-        .dash .head {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .dash .head .logo {
-            width: 46px;
-            height: 46px;
-            border-radius: 14px;
-            background: #1d5cff;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .dash .head h1 {
+            max-width: 1240px;
             margin: 0;
-            font-size: 20px;
-        }
-
-        .dash .head p {
-            margin: 2px 0 0;
-            font-size: 12px;
-            color: #64748b;
+            font-family: inherit;
+            color: #111827;
         }
 
         .dash svg {
@@ -54,87 +17,175 @@
             height: 18px;
             fill: none;
             stroke: currentColor;
-            stroke-width: 2;
+            stroke-width: 1.9;
             stroke-linecap: round;
             stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
-        .dash .bar {
+        .dash .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+
+        .dash .back svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .dash .card {
+            background: #fff;
+            border: 1px solid #e6e9f2;
+            border-radius: 18px;
+            padding: 24px 24px 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+            margin-bottom: 36px;
+        }
+
+        .dash .head {
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .dash .judul {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .dash .judul .ikon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: #eaf1ff;
+            border: 1px solid #dbe6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1b5cff;
+        }
+
+        .dash .judul .ikon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .dash .judul h1 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .dash .judul p {
+            margin: 3px 0 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .dash .tools {
+            display: flex;
+            align-items: center;
             gap: 12px;
-            margin-bottom: 16px;
         }
 
         .dash .search {
-            flex: 1;
             display: flex;
             align-items: center;
-            gap: 8px;
-            border: 1px solid #e2e8f0;
+            gap: 10px;
+            width: 262px;
+            height: 42px;
+            background: #fff;
+            border: 1px solid #e0e4ee;
             border-radius: 12px;
-            padding: 0 12px;
+            padding: 0 14px;
             color: #94a3b8;
+            margin: 0;
         }
 
         .dash .search input {
             flex: 1;
+            min-width: 0;
             border: 0;
             outline: 0;
-            padding: 11px 0;
-            font-size: 14px;
             background: transparent;
+            font-size: 14px;
+            color: #111827;
+            font-family: inherit;
         }
 
         .dash .btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: #1d5cff;
-            color: #fff;
+            justify-content: center;
+            height: 42px;
+            padding: 0 20px;
             border: 0;
             border-radius: 12px;
-            padding: 0 18px;
+            background: #2347d6;
+            color: #fff;
             font-size: 14px;
             font-weight: 700;
-            cursor: pointer;
+            font-family: inherit;
             text-decoration: none;
-            height: 42px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dash .btn:hover {
+            background: #1a39b3;
         }
 
         .dash .row {
             display: grid;
-            grid-template-columns: 1.1fr 1.1fr 1.2fr 1.4fr .7fr auto;
-            gap: 12px;
+            grid-template-columns: 1.15fr 1.15fr 1.7fr 1.5fr .6fr auto;
             align-items: center;
-            border: 1px solid #e8edf5;
-            border-radius: 14px;
-            padding: 12px 16px;
-            margin-bottom: 10px;
-            font-size: 13px;
+            gap: 14px;
+            background: #fff;
+            border: 1px solid #eceff5;
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .06);
+            margin-bottom: 14px;
         }
 
         .dash .row small {
             display: block;
-            color: #94a3b8;
-            font-size: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .05em;
             text-transform: uppercase;
-            letter-spacing: .04em;
-            margin-bottom: 2px;
+            color: #475569;
+            margin-bottom: 4px;
         }
 
         .dash .row b {
-            font-size: 14px;
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
         }
 
         .dash .acts {
             display: flex;
-            gap: 6px;
+            align-items: center;
+            gap: 10px;
         }
 
         .dash .ibtn {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
             border: 0;
             display: inline-flex;
             align-items: center;
@@ -143,108 +194,179 @@
             text-decoration: none;
         }
 
+        .dash .ibtn svg {
+            width: 17px;
+            height: 17px;
+        }
+
         .dash .ibtn.blue {
-            background: #e8efff;
-            color: #1d5cff;
+            background: #eaf1ff;
+            color: #1b5cff;
         }
 
         .dash .ibtn.amber {
-            background: #fff4dc;
-            color: #d98a00;
+            background: #fff6dc;
+            color: #f0a000;
         }
 
         .dash .ibtn.green {
-            background: #e1f7ea;
-            color: #14a44d;
+            background: #e6f8ee;
+            color: #12a150;
         }
 
         .dash .ibtn.red {
-            background: #fde7e7;
-            color: #e03131;
+            background: #ffecec;
+            color: #e5383b;
         }
 
         .dash .kosong {
             text-align: center;
             color: #94a3b8;
-            padding: 24px 0;
-            font-size: 13px;
-        }
-
-        .dash .ttd-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr auto;
-            gap: 12px;
-            align-items: end;
-            margin-bottom: 16px;
-        }
-
-        .dash .ttd-form label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-
-        .dash .ttd-form input {
-            width: 100%;
-            box-sizing: border-box;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 10px 12px;
+            padding: 22px 0;
             font-size: 14px;
         }
 
-        .dash .pg {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid #e8edf5;
-            border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 8px;
+        .dash .card.ttd {
+            padding: 26px 24px 22px;
         }
 
-        .dash .pg .ava {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: #e8efff;
-            color: #1d5cff;
+        .dash .ttd .head2 {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .dash .ttd .head2 .ikon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #eaf1ff;
+            color: #1b5cff;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
+        .dash .ttd .head2 h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .dash .ttd-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .dash .ttd-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            color: #64748b;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .dash .ttd-form label i {
+            color: #e5383b;
+            font-style: normal;
+        }
+
+        .dash .fld {
+            position: relative;
+        }
+
+        .dash .fld svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            color: #94a3b8;
+        }
+
+        .dash .fld input {
+            width: 100%;
+            box-sizing: border-box;
+            height: 42px;
+            background: #f6f7fb;
+            border: 1px solid #e0e4ee;
+            border-radius: 10px;
+            padding: 0 14px 0 40px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #111827;
+            outline: 0;
+        }
+
+        .dash .fld input:focus {
+            border-color: #1b5cff;
+            background: #fff;
+        }
+
+        .dash .ttd-form .btn {
+            height: 42px;
+            padding: 0 28px;
+            border-radius: 10px;
+        }
+
+        .dash .pg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f8f9fc;
+            border: 1px solid #eceff5;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
         .dash .pg .info {
-            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .dash .pg .info b {
-            font-size: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-right: 2px;
         }
 
         .dash .chip {
             display: inline-block;
-            background: #f1f5f9;
-            color: #475569;
+            background: #e5e7eb;
+            color: #4b5563;
             border-radius: 999px;
-            padding: 2px 10px;
-            font-size: 11px;
-            margin-right: 6px;
-            margin-top: 4px;
+            padding: 4px 11px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .dash .pg .ibtn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
         }
 
         .dash .err {
-            background: #fde7e7;
+            background: #ffecec;
             color: #b42318;
             border-radius: 12px;
             padding: 10px 14px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             font-size: 13px;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 980px) {
             .dash .row {
                 grid-template-columns: 1fr 1fr;
             }
@@ -253,8 +375,13 @@
                 grid-template-columns: 1fr;
             }
 
-            .dash .bar {
-                flex-direction: column;
+            .dash .tools {
+                width: 100%;
+            }
+
+            .dash .search {
+                flex: 1;
+                width: auto;
             }
         }
     </style>
@@ -264,23 +391,26 @@
     @use('App\Models\PemantauanForm', 'F')
     @php
         $ikon = [
-            'papan' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+            'panah' => '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+            'kotak' => '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
             'cari' => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
             'mata' => '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
             'pensil' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
             'printer' =>
                 '<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
-            'sampah' => '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+            'sampah' => '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
             'orang' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-            'kartu' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+            'kartu' =>
+                '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="1.8"/><path d="M13 10h5M13 14h5M6 16c.6-1.2 1.6-1.8 2.5-1.8S10.4 14.8 11 16"/>',
             'tas' => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
-            'plus' => '<path d="M12 5v14M5 12h14"/>',
         ];
         $svg = fn($n) => '<svg viewBox="0 0 24 24">' . $ikon[$n] . '</svg>';
         $totalItem = count(F::SUBJECTS) * F::JUMLAH_MINGGU;
     @endphp
 
     <div class="dash">
+
+        <a class="back" href="{{ route('formulir.index') }}">{!! $svg('panah') !!} Kembali ke Katalog</a>
 
         @if ($errors->any())
             <div class="err">
@@ -294,19 +424,21 @@
         {{-- ===== DAFTAR FORMULIR ===== --}}
         <div class="card">
             <div class="head">
-                <div class="logo">{!! $svg('papan') !!}</div>
-                <div>
-                    <h1>Monitoring Ruang Jaringan</h1>
-                    <p>Checklist pemantauan ruang perangkat jaringan kantor IT</p>
+                <div class="judul">
+                    <div class="ikon">{!! $svg('kotak') !!}</div>
+                    <div>
+                        <h1>Monitoring Ruang Jaringan</h1>
+                        <p>Daftar semua formulir monitoring ruang jaringan</p>
+                    </div>
                 </div>
-            </div>
 
-            <div class="bar">
-                <form class="search" method="GET" action="{{ route('dashboard') }}">
-                    {!! $svg('cari') !!}
-                    <input type="text" name="q" value="{{ $q }}" placeholder="Cari data...">
-                </form>
-                <a class="btn" href="{{ route('pemantauan.create') }}">{!! $svg('plus') !!} Tambah Formulir</a>
+                <div class="tools">
+                    <form class="search" method="GET" action="{{ route('formulir.monitoring') }}">
+                        {!! $svg('cari') !!}
+                        <input type="text" name="q" value="{{ $q }}" placeholder="Cari data...">
+                    </form>
+                    <a class="btn" href="{{ route('pemantauan.create') }}">Tambah Formulir</a>
+                </div>
             </div>
 
             @forelse ($forms as $f)
@@ -321,10 +453,10 @@
                 @endphp
                 <div class="row">
                     <div><small>No. Ref</small><b>{{ $f->no_ref ?: '-' }}</b></div>
-                    <div><small>Bulan</small>{{ (F::BULAN[$f->bulan] ?? '-') . ' ' . $f->tahun }}</div>
-                    <div><small>Nama Petugas</small>{{ $f->petugas_nama ?: '-' }}</div>
-                    <div><small>Tgl Pelaksanaan</small>{{ $tgl }}</div>
-                    <div><small>Items</small>{{ $filled }}/{{ $totalItem }}</div>
+                    <div><small>Bulan</small><b>{{ trim((F::BULAN[$f->bulan] ?? '-') . ' ' . $f->tahun) }}</b></div>
+                    <div><small>Nama Petugas</small><b>{{ $f->petugas_nama ?: '-' }}</b></div>
+                    <div><small>Tgl Pelaksanaan</small><b>{{ $tgl }}</b></div>
+                    <div><small>Items</small><b>{{ $filled }}/{{ $totalItem }}</b></div>
                     <div class="acts">
                         <a class="ibtn blue" title="Lihat"
                             href="{{ route('pemantauan.show', $f) }}">{!! $svg('mata') !!}</a>
@@ -347,34 +479,42 @@
         </div>
 
         {{-- ===== DATA PENANDATANGAN ===== --}}
-        <div class="card" id="penandatangan">
-            <div class="head">
-                <div class="logo">{!! $svg('kartu') !!}</div>
-                <div>
-                    <h1>Data Penandatangan Formulir</h1>
-                    <p>Nama yang muncul di dropdown Mengetahui &amp; Petugas</p>
-                </div>
+        <div class="card ttd" id="penandatangan">
+            <div class="head2">
+                <div class="ikon">{!! $svg('pensil') !!}</div>
+                <h2>Data Penandatangan Formulir</h2>
             </div>
 
             <form class="ttd-form" method="POST" action="{{ route('pegawai.store') }}">
                 @csrf
-                <div><label>NAMA *</label><input name="nama" value="{{ old('nama') }}" required></div>
-                <div><label>NIPP *</label><input name="nipp" value="{{ old('nipp') }}" required></div>
-                <div><label>JABATAN</label><input name="jabatan" value="{{ old('jabatan') }}"></div>
-                <button class="btn" type="submit">{!! $svg('plus') !!} Tambah</button>
+                <div>
+                    <label>Nama <i>*</i></label>
+                    <div class="fld">{!! $svg('orang') !!}<input name="nama" value="{{ old('nama') }}"
+                            placeholder="Nama" required></div>
+                </div>
+                <div>
+                    <label>NIPP <i>*</i></label>
+                    <div class="fld">{!! $svg('kartu') !!}<input name="nipp" value="{{ old('nipp') }}"
+                            placeholder="NIPP" required></div>
+                </div>
+                <div>
+                    <label>Jabatan</label>
+                    <div class="fld">{!! $svg('tas') !!}<input name="jabatan" value="{{ old('jabatan') }}"
+                            placeholder="Jabatan"></div>
+                </div>
+                <button class="btn" type="submit">Tambah</button>
             </form>
 
             @forelse ($pegawai as $p)
                 <div class="pg">
-                    <div class="ava">{!! $svg('orang') !!}</div>
                     <div class="info">
-                        <b>{{ $p->nama }}</b><br>
+                        <b>{{ $p->nama }}</b>
                         <span class="chip">NIPP: {{ $p->nipp }}</span>
                         @if ($p->jabatan)
                             <span class="chip">{{ $p->jabatan }}</span>
                         @endif
                     </div>
-                    <div class="acts">
+                    <div class="acts" style="gap:8px">
                         <a class="ibtn amber" title="Edit"
                             href="{{ route('pegawai.edit', $p->id) }}">{!! $svg('pensil') !!}</a>
                         <form method="POST" action="{{ route('pegawai.destroy', $p->id) }}"

@@ -10,11 +10,9 @@ use Illuminate\View\View;
 
 class PemantauanController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        $forms = PemantauanForm::latest()->paginate(10);
-
-        return view('pemantauan.index', compact('forms'));
+        return redirect()->route('formulir.monitoring');
     }
 
     public function create(): View
@@ -58,7 +56,7 @@ class PemantauanController extends Controller
     {
         $pemantauan->delete();
 
-        return redirect()->route('pemantauan.index')
+        return redirect()->route('formulir.monitoring')
             ->with('sukses', 'Formulir dihapus.');
     }
 

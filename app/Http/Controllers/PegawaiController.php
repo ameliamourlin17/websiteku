@@ -9,11 +9,6 @@ use Illuminate\View\View;
 
 class PegawaiController extends Controller
 {
-    public function index(): View
-    {
-        return view('pegawai.index', ['daftar' => Pegawai::orderBy('nama')->get()]);
-    }
-
     public function create(): View
     {
         return view('pegawai.form', ['pegawai' => new Pegawai()]);
@@ -23,7 +18,7 @@ class PegawaiController extends Controller
     {
         Pegawai::create($this->validasi($request));
 
-        return redirect()->route('pegawai.index')->with('sukses', 'Pegawai berhasil ditambahkan.');
+        return redirect(route('formulir.monitoring') . '#penandatangan')->with('sukses', 'Penandatangan berhasil ditambahkan.');
     }
 
     public function edit(Pegawai $pegawai): View
@@ -35,21 +30,21 @@ class PegawaiController extends Controller
     {
         $pegawai->update($this->validasi($request));
 
-        return redirect()->route('pegawai.index')->with('sukses', 'Data pegawai diperbarui.');
+        return redirect(route('formulir.monitoring') . '#penandatangan')->with('sukses', 'Data penandatangan diperbarui.');
     }
 
     public function destroy(Pegawai $pegawai): RedirectResponse
     {
         $pegawai->delete();
 
-        return redirect()->route('pegawai.index')->with('sukses', 'Pegawai dihapus.');
+        return redirect(route('formulir.monitoring') . '#penandatangan')->with('sukses', 'Penandatangan dihapus.');
     }
 
     private function validasi(Request $request): array
     {
         return $request->validate([
             'nama'    => ['required', 'string', 'max:100'],
-            'nipp'    => ['nullable', 'string', 'max:50'],
+            'nipp'    => ['required', 'string', 'max:50'],
             'jabatan' => ['nullable', 'string', 'max:100'],
         ]);
     }
