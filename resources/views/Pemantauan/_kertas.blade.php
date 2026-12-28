@@ -139,12 +139,12 @@
         </tr>
     </table>
 
-    {{-- ===== NO REF / TANGGAL / BUSINESS AREA (kosong, diisi sendiri) ===== --}}
+    {{-- ===== NO REF (3 digit/2 digit/4 digit) / TANGGAL / BUSINESS AREA ===== --}}
     <table class="ref2">
         <tr>
             <td class="k">No Ref</td>
             <td class="c">:</td>
-            <td class="v">{!! $in('no_ref', $form->no_ref, 'text', '__ / __ / ___') !!}</td>
+            <td class="v">{!! $in('no_ref', $form->no_ref, 'text', '___/__/____') !!}</td>
         </tr>
         <tr>
             <td class="k">Tanggal</td>
@@ -341,3 +341,32 @@
         });
     })();
 </script>
+
+{{-- Masker No Ref: ketik angka saja -> otomatis menjadi 3 digit / 2 digit / 4 digit (contoh 001/12/2026) --}}
+@if ($edit)
+    <script>
+        (function() {
+            var noRef = document.querySelector('input[name="no_ref"]');
+            if (!noRef) return;
+
+            noRef.setAttribute('inputmode', 'numeric');
+            noRef.setAttribute('maxlength', '11');
+
+            noRef.addEventListener('input', function(e) {
+                // No Ref lama yang berisi huruf dibiarkan apa adanya
+                if (/[^0-9\/\s]/.test(noRef.value)) return;
+
+                var hapus = e.inputType && e.inputType.indexOf('delete') === 0;
+                var d = noRef.value.replace(/\D/g, '').slice(0, 9);
+
+                var hasil = d.slice(0, 3);
+                if (d.length > 3 || (d.length === 3 && !hapus)) hasil += '/';
+                if (d.length > 3) hasil += d.slice(3, 5);
+                if (d.length > 5 || (d.length === 5 && !hapus)) hasil += '/';
+                if (d.length > 5) hasil += d.slice(5, 9);
+
+                noRef.value = hasil;
+            });
+        })();
+    </script>
+@endif
